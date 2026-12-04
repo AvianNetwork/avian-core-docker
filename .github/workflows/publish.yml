@@ -8,6 +8,10 @@ on:
       version:
         description: "Avian Core release, without the v (for example 5.0.7)"
         required: true
+      revision:
+        description: "Image revision for a change to the image alone (1, 2, ...); tags <version>-<revision>"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -26,13 +30,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: image
-        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/avian-core" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ inputs.version }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/avian-core" >> "$GITHUB_OUTPUT"
+          echo "tag=${VERSION}${REVISION:+-${REVISION}}" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           build-args: AVIAN_VERSION=${{ inputs.version }}
-          tags: ${{ steps.image.outputs.name }}:${{ inputs.version }}
+          tags: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
           push: true
       # The digest of the multi-arch index is what the Umbrel package pins
-      - run: docker buildx imagetools inspect "${{ steps.image.outputs.name }}:${{ inputs.version }}"
+      - run: docker buildx imagetools inspect "${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}"
