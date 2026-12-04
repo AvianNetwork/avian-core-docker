@@ -52,6 +52,13 @@ write_conf() {
             # Behind a proxy that keeps the browser's Host header (Umbrel's app gateway does)
             if [ -n "${WEBUI_ALLOW_HOST:-}" ]; then echo "webuiallowhost=${WEBUI_ALLOW_HOST}"; fi
         fi
+        # Stratum v2 Template Provider for mining apps. It has no password: whoever reaches the
+        # port can use it, so it is only switched on with SV2_ALLOW naming who may.
+        if [ -n "${SV2_ALLOW:-}" ]; then
+            echo "sv2=1"
+            echo "sv2allowip=${SV2_ALLOW}"
+            for algo in ${SV2_ALGOS:-x16rt minotaurx}; do echo "sv2powalgo=${algo}"; done
+        fi
         # From the settings page. Only these keys with whole-number values are taken; being
         # read before user.conf, they win over the same keys there.
         if [ -f "${SETTINGS_FILE}" ]; then
@@ -67,6 +74,7 @@ write_conf() {
         echo "bind=0.0.0.0:${P2P_PORT}"
         echo "rpcport=${RPC_PORT}"
         echo "rpcbind=0.0.0.0"
+        if [ -n "${SV2_ALLOW:-}" ]; then echo "sv2bind=0.0.0.0${SV2_PORT:+:${SV2_PORT}}"; fi
     } > "${conf}"
 }
 

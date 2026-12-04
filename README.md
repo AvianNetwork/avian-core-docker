@@ -36,11 +36,16 @@ The container runs as user 1000:1000 and keeps everything in `/data/avian`.
 | `WEBUI_PASSWORD` | none | Switches on the Avian Core Web UI on `WEBUI_PORT` (`7897`), for a release that has it |
 | `WEBUI_ALLOW_HOST` | none | Extra Host header the Web UI accepts, for use behind a proxy |
 
+| `SV2_ALLOW` | none | Switches on the Stratum v2 Template Provider for these addresses, for example a Docker network |
+| `SV2_PORT` | the network's default (`8442` on mainnet) | Template Provider port |
+| `SV2_ALGOS` | `x16rt minotaurx` | Algorithms it builds templates for |
 | `SETTINGS_FILE` | `/data/settings/settings.conf` | Settings written by a settings page, if the file exists |
 
 `entrypoint.sh` writes `avian.conf` from these at every start. Put your own settings in `user.conf` in the data directory; it is created once with `dbcache=1000` and then left alone.
 
 `SETTINGS_FILE` is for the Settings page of the [dashboard](https://github.com/AvianNetwork/avian-core-ui). Only `listen`, `maxconnections`, `maxuploadtarget`, `blocksonly`, `dbcache`, `maxmempool` and `txindex` with whole-number values are taken from it, and they take precedence over the same settings in `user.conf`.
+
+The Template Provider serves block templates to a Stratum v2 pool such as [avian-sv2](https://github.com/AvianNetwork/avian-sv2). Its handshake proves the node to the pool, not the pool to the node, so anyone who can reach the port can use it, as with RPC without a password. Never publish the port, and keep `SV2_ALLOW` to the network the pool is on.
 
 When `aviand` is stopped over RPC (`avian-cli stop`), the container starts it again with the current settings; that is how the settings page applies a change. To stop the node, stop the container.
 
